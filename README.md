@@ -4,21 +4,86 @@
 [![BANKING77 benchmark](https://github.com/willykeenan/waggle-kea/actions/workflows/benchmark.yml/badge.svg)](https://github.com/willykeenan/waggle-kea/actions/workflows/benchmark.yml)
 [![CodeQL](https://github.com/willykeenan/waggle-kea/actions/workflows/codeql.yml/badge.svg)](https://github.com/willykeenan/waggle-kea/actions/workflows/codeql.yml)
 
-Inspectable machine coordination, a fail-closed audit layer, and reproducible
-experiments in classification and certified task-sufficient handoffs.
+## Verifiable handoffs between AI systems
 
-- **Waggle** defines compact, typed coordination packets built from symbolic
-  state deltas and content-addressed references.
-- **Kea** qualifies each handoff, records a hash-chained replay trail, exposes
-  failures, and never grants execution authority.
-- **The BANKING77 benchmark** trains matched classifiers on public banking
-  queries, measures uncertainty and selective routing, and audits every frozen
-  prediction through direct, JSON, and Waggle/Kea paths.
-- **The decision-sufficiency benchmark** asks how much of a frozen prediction
-  vector must be disclosed before a separate consumer can prove that every
-  completion of the omitted probability mass yields the same action.
+AI systems usually hand work to one another in one of two ways: they send a
+natural-language explanation, or they pass opaque machine state. Prose is easy
+to read but can be repetitive and imprecise. Opaque state may preserve more
+information, but it is difficult to inspect or trust.
 
-## Results at a glance
+Waggle + Kea explores a third option: a typed handoff with an independent
+checker.
+
+- **Waggle is the handoff.** It packages what changed, what evidence supports
+  it, what remains uncertain, and where the message belongs in the causal
+  history.
+- **Kea is the checker.** It independently verifies the handoff, records a
+  replayable history, and either qualifies the result or refuses it.
+- **The receiving system continues only after qualification.** An incomplete,
+  ambiguous, malformed, or altered handoff fails closed. A decoded message is
+  never permission to act.
+
+The project's central research question is:
+
+> **How little information can one AI system pass to another while still
+> proving that the receiving system's decision will not change?**
+
+```mermaid
+flowchart LR
+    A["AI system A"] -->|"Waggle handoff"| K["Kea verification"]
+    K -->|"qualified"| B["AI system B continues"]
+    K -->|"ambiguous or invalid"| R["Refuse"]
+```
+
+## A 30-second example
+
+Suppose one model analyzes a banking request across 77 possible intents and a
+second system must decide what happens next. Sending only the model's top label
+can be unsafe; in the public benchmark, that shortcut produced 421 wrong
+decisions under the tested cost policies.
+
+Waggle can instead reveal part of the prediction plus a checkable certificate.
+Kea asks whether **any valid arrangement of the omitted probability mass could
+change the chosen action**. If the answer is no, Kea qualifies the handoff. If
+the answer is yes, the consumer returns `insufficient_confidence` rather than
+guessing.
+
+That experiment qualified 35,013 of 36,600 held-out decisions (95.66%) with
+zero qualified-decision mismatches. The result is bounded to one frozen model,
+dataset, and policy family.
+
+## Can I download this and make my AI smarter?
+
+You can clone and run the source-first reference implementation yourself, but
+**it does not make an underlying model more intelligent**. It does not change
+model weights, add knowledge, enlarge a context window, or improve raw
+reasoning ability.
+
+What it can do is make an AI *system* more dependable: preserve handoff
+lineage, detect specified corruption, prove when partial information is enough
+for a particular decision, and refuse when it is not. The repository provides
+working TypeScript APIs, a CLI, a local viewer, reproducible benchmarks, and a
+fresh restricted consumer process for testing those boundaries.
+
+The current evidence does **not** establish faster agents, lower token or
+credit use, semantic compression, universal cross-model communication, or
+greater end-to-end agent intelligence. In the v0.3 study, a simpler informed
+summary was smaller than the complete certificate.
+
+## What is in this repository?
+
+| Layer | Purpose |
+| --- | --- |
+| Waggle protocol | Typed, content-addressed coordination messages with explicit identity, references, uncertainty, and causal lineage |
+| Kea verifier | Independent validation, qualification or refusal, deterministic interpretation, and hash-chained replay |
+| Reference consumer | A separate process that receives only Kea-qualified output and cannot silently recover omitted source state |
+| BANKING77 study | A reproducible classification and uncertainty benchmark used to exercise audited routing |
+| Decision-sufficiency study | A preregistered test of when a partial prediction can safely preserve a downstream action |
+
+The benchmarks are evidence for the handoff system; they are not the identity
+of the project.
+
+## What the evidence says
 
 | Evaluation | Result | Boundary |
 | --- | --- | --- |

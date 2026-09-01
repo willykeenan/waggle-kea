@@ -4,6 +4,20 @@
 [![BANKING77 benchmark](https://github.com/willykeenan/waggle-kea/actions/workflows/benchmark.yml/badge.svg)](https://github.com/willykeenan/waggle-kea/actions/workflows/benchmark.yml)
 [![CodeQL](https://github.com/willykeenan/waggle-kea/actions/workflows/codeql.yml/badge.svg)](https://github.com/willykeenan/waggle-kea/actions/workflows/codeql.yml)
 
+## Research paper
+
+**Waggle and Kea: Improving Agent Handoffs in Multi-Agent Systems**
+
+The paper explains the core idea in plain language, proves the exact
+all-completions certificate, and reports the prospectively frozen BANKING77
+evaluation - including the failed primary improvement gate and the stronger
+compact control. Read the [named preprint](paper/preprint.pdf), inspect the
+[anonymous TMLR manuscript](paper/tmlr_submission.pdf), or reproduce the
+evidence with the [reviewer supplement](paper/README.md).
+
+Status: prepared for TMLR submission; not yet submitted, peer reviewed,
+accepted, or published by a venue.
+
 ## Verifiable handoffs between AI systems
 
 AI systems usually hand work to one another in one of two ways: they send a

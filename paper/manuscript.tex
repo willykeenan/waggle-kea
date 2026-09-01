@@ -1,0 +1,200 @@
+\begin{abstract}
+Prediction services commonly expose either a top label or an entire class-probability vector, even when a downstream system only needs to choose among a small set of actions. We study a narrower interface question: how much of a frozen multiclass probability vector must be revealed before a separate consumer can prove that every allocation of the omitted mass yields the same minimum-expected-cost action? We introduce an integer-exact certificate that reveals probabilities in a fixed order, derives tight pairwise lower bounds over the residual probability simplex, and abstains unless one action is uniquely optimal for all completions. A separate verifier reconstructs the canonical certificate from the full source vector; a restricted consumer receives only the verified projection. In a prospectively frozen secondary analysis of 3,050 train-disjoint BANKING77 cases, 12 output-blind four-action policies, and 36,600 decisions, certificates with at most eight of 77 probabilities safely covered 95.66\% of full-vector decisions with zero certified mismatches. However, the 6.65 percentage-point gain over a safe one-component control missed the frozen 10-point criterion, and an exact four-cost summary was smaller. We therefore retain the frozen null. The result supports the certificate's narrow value as a checkable all-completions proof and refusal boundary, not as evidence of compression, model quality, or deployment readiness.
+\end{abstract}
+
+\section{Introduction}
+
+A learned classifier is often only one component of a decision pipeline. Its downstream consumer may choose among a much smaller action set using an application-specific loss or cost matrix. Transmitting only the most probable label can change that decision, while transmitting the complete posterior exposes more state than the consumer's bounded task may require. Confidence thresholds and selective classifiers address when a model should abstain from predicting \citep{geifman2019selectivenet,cattelan2024broken}, but they do not by themselves prove that an action is invariant to every completion of information deliberately omitted from a handoff.
+
+This paper formalizes a deterministic, post-prediction handoff between two roles. \Waggle{} constructs a partial-vector certificate for a frozen probability vector and policy. \Kea{} verifies the certificate against the source vector and policy, and a restricted consumer may act only on a qualified projection. The interface does not claim that the probabilities are calibrated, that the model is correct, or that the source is honest. It asks only whether the disclosed probabilities and residual mass logically force one expected-cost action under the declared policy.
+
+Our contributions are:
+\begin{enumerate}
+  \item an exact pairwise bound over the residual probability simplex, with a proof that strict positivity against every opponent is necessary and sufficient for a fixed action to remain uniquely optimal under all completions;
+  \item a canonical first-certifying-prefix construction, a full-vector qualification path, a separately implemented evaluation verifier, content-addressed artifacts, fail-closed tamper tests, and a source-separated consumer; and
+  \item a prospectively frozen, reproducible study on BANKING77 \citep{casanueva2020banking77} that reports both the certificate's high safe coverage and its failed incremental-coverage criterion, together with a stronger compact control that rules out a favorable compression claim.
+\end{enumerate}
+
+The third contribution is intentionally a negative primary result. The adaptive certificate safely covered 95.66\% of decisions but improved on a one-component safe certificate by 6.65 points, below the frozen 10-point threshold. Moreover, a four-number expected-cost summary was exact and materially smaller. The experiment therefore identifies a proof-carrying interface property rather than a generally superior representation.
+
+\section{Problem setup and certificate}
+
+Let $p \in \mathbb{Z}_{\geq 0}^{n}$ be a quantized class-probability vector with $\sum_i p_i=S$. Let $A$ be a finite action set and $C_{a,i}\in\mathbb{Z}_{\geq 0}$ the cost of action $a$ when label $i$ obtains. The full-vector decision is the unique minimizer of
+\begin{equation}
+  J(a;p)=\sum_{i=1}^{n}p_i C_{a,i}.
+\end{equation}
+If two or more actions tie for the minimum, the reference decision abstains.
+
+Suppose a producer reveals indices $R\subseteq\{1,\ldots,n\}$, their exact masses $p_R$, and residual mass $r=S-\sum_{i\in R}p_i$. The omitted indices are $O=\{1,\ldots,n\}\setminus R$. A completion is any $q\in\mathbb{Z}_{\geq0}^{|O|}$ such that $\sum_{i\in O}q_i=r$. For a candidate $a$ and opponent $b$, define
+\begin{equation}
+  L_R(a,b)=\sum_{i\in R}p_i\left(C_{b,i}-C_{a,i}\right)
+  + r\min_{i\in O}\left(C_{b,i}-C_{a,i}\right),
+  \label{eq:bound}
+\end{equation}
+where the second term is zero when $O$ is empty.
+
+\begin{theorem}[Exact all-completions certificate]
+For fixed revealed state $(R,p_R,r)$, a candidate action $a$ is the unique minimizer of expected cost for every completion of the omitted mass if and only if $L_R(a,b)>0$ for every $b\neq a$.
+\end{theorem}
+
+\begin{proof}
+For any opponent $b$, the difference $J(b;p)-J(a;p)$ is the revealed contribution in Equation~\ref{eq:bound} plus $\sum_{i\in O}q_i(C_{b,i}-C_{a,i})$. This omitted contribution is linear over a simplex. Its minimum is achieved by assigning all residual mass to an omitted index with minimum cost difference, and that minimum equals the second term of Equation~\ref{eq:bound}. Thus $L_R(a,b)$ is the exact worst-case pairwise advantage of $a$ over $b$. Strict positivity for every opponent is sufficient for unique optimality under every completion. If it fails for some $b$, a minimizing completion makes $b$ tie or beat $a$, so the condition is also necessary.\qedhere
+\end{proof}
+
+\paragraph{Canonical construction.}
+The producer ranks components by descending probability, breaking ties by label index, and evaluates prefixes of length $1,2,\ldots,k_{\max}$. It returns the first prefix for which some action satisfies the theorem. If none does, it emits \texttt{insufficient\_confidence}. The claim is minimality only along this frozen prefix chain: it is not the globally smallest subset or shortest possible encoding.
+
+\paragraph{Verification boundary.}
+The certificate binds the case, policy, source-vector content identifier, scale, revealed entries, residual, action, and pairwise bounds into a content identifier. \Kea{} validates canonical shape and integer ranges through the shared certificate library, receives the full vector through a separate qualification path, checks its content identifier, regenerates the first-certifying prefix, and checks the full-vector action. Independently of that production path, the evaluation artifact includes a separate verifier that imports neither the producer nor \Kea{} certificate modules. A fresh restricted process receives the certificate, policy, and qualification, but not the source text, true label, model, or full probability vector. Every artifact carries \texttt{authorityGranted=false}; qualification never grants execution authority.
+
+\section{Frozen empirical protocol}
+
+\subsection{Prediction population}
+
+The experiment is a prospective secondary analysis of a model and population evaluated previously. Before generating decision-sufficiency output, a public version-control commit fixed the estimand, configurations, policies, certificate algorithm, controls, thresholds, and tests; commits containing reference evidence and the result followed. The artifact labels this process ``preregistered,'' but it was not deposited in an external preregistration registry. We therefore use the more precise term \emph{prospectively frozen} here.
+
+The analysis uses the public BANKING77 dataset, which contains 13,083 utterances across 77 fine-grained banking intents \citep{casanueva2020banking77}. A frozen word-plus-character TF--IDF representation and \texttt{SGDClassifier} are fitted on the canonical training split. The analysis uses all 3,050 train-disjoint test cases. The classifier's continuity measurements are 91.15\% accuracy and 91.19\% macro-F1; they characterize the fixed prediction source but are not outcomes of the certificate experiment.
+
+Each 77-class probability vector is converted to non-negative integer parts per million by deterministic largest-remainder quantization. Components sum exactly to $S=1{,}000{,}000$. Source text is excluded from committed prediction-state artifacts.
+
+\subsection{Output-blind policy family}
+
+We generated 12 deterministic policies before observing any decision-sufficiency output. Each policy has four actions. A SHA-256 hash of the public policy seed and label assigns every label to one action; the assigned action costs 0 and each other action costs 1,000. Every action must receive at least one label. These policies provide diverse, reproducible decision geometries without hand-selecting a semantically favorable mapping. They are synthetic and do not represent real banking operations.
+
+The case, not the case--policy row, is the resampling unit because 12 decisions share each source vector. All intervals therefore use a case-clustered percentile bootstrap with 2,000 draws and frozen seed 424242.
+
+\subsection{Arms and decision rule}
+
+Every case--policy pair is evaluated using identical prediction information and policy:
+\begin{enumerate}
+  \item canonical full-vector reconstruction;
+  \item an adaptive certificate revealing at most eight probabilities;
+  \item safe fixed budgets of one and three revealed probabilities;
+  \item naive top-1, with no residual-mass proof;
+  \item a content-addressed four-action expected-cost summary, independently checked from the full vector; and
+  \item no state, which must abstain.
+\end{enumerate}
+
+The expected-cost summary is a deliberately strong compact control. It contains sufficient statistics for this fixed finite policy, so it may be both exact and smaller than the partial-vector certificate. Unlike the certificate, it does not expose a proof that remains valid under every completion of omitted class probability; it relies on the upstream full-vector computation and \Kea{}'s check.
+
+The frozen alternative was admitted only if all gates passed: adaptive safe coverage at least 90\%; at least a 10-point gain over safe $k=1$; zero adaptive, full-vector reconstruction, and expected-cost-summary mismatches; at least one naive top-1 mismatch; zero no-state continuations; rejection of all specified attacks; and zero provider, model-API, and authority effects. Failure of any gate required \texttt{H0\_RETAINED} without changing policies, thresholds, budgets, or denominators.
+
+\section{Results}
+
+All 36,600 full-vector case--policy decisions were uniquely resolved. Table~\ref{tab:gates} reports the primary decision. The adaptive certificate passed the absolute safe-coverage requirement and had no action mismatches, but its gain over the safe one-component control was 6.65 points rather than the required 10 points. The frozen verdict is therefore \texttt{H0\_RETAINED}.
+
+\begin{table}[t]
+\caption{Frozen primary gates. Coverage denominators are the 36,600 non-tied full-vector decisions.}
+\label{tab:gates}
+\centering
+\small
+\begin{tabular}{lrrc}
+\toprule
+Gate & Required & Observed & Pass \\
+\midrule
+Adaptive safe coverage & $\geq90\%$ & 95.6639\% & yes \\
+Gain over safe $k=1$ & $\geq10$ points & 6.6475 points & no \\
+Adaptive action mismatches & 0 & 0 & yes \\
+Full-vector reconstruction mismatches & 0 & 0 & yes \\
+Expected-cost-summary mismatches & 0 & 0 & yes \\
+Naive top-1 mismatches & $\geq1$ & 421 & yes \\
+No-state continuations & 0 & 0 & yes \\
+Specified attacks rejected & all & all & yes \\
+Model/API/authority effects & 0 & 0 & yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Adaptive continuation occurred in 35,013 of 36,600 decisions. Its case-clustered 95\% bootstrap interval was $[95.03\%,96.25\%]$. Safe $k=1$ covered 89.0164\% and safe $k=3$ covered 92.6967\%. The 95\% interval for the adaptive gain over safe $k=1$ was $[5.86,7.45]$ percentage points. Coverage increased monotonically with the reveal budget (Figure~\ref{fig:coverage}). Among generated adaptive certificates, the median revealed count was 1 and the 95th percentile was 7; unresolved rows refused rather than substituting the nominal top class.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.86\linewidth]{coverage_by_k.png}
+  \caption{Safe coverage as the maximum number of revealed probabilities increases. The horizontal line is the frozen 90\% absolute-coverage gate. The primary incremental gate compared $k\leq8$ with safe $k=1$ and was not met.}
+  \label{fig:coverage}
+\end{figure}
+
+The byte comparison rejects a compression interpretation (Table~\ref{tab:bytes}). The certificate is larger than both the full vector and the exact expected-cost summary in canonical JSON, and protocol envelopes add further overhead. Its observed benefit is a verifier-checkable statement about every completion of omitted mass.
+
+\begin{table}[t]
+\caption{Median canonical UTF-8 bytes. These measurements are not tokens, memory, energy, latency, or total resource cost.}
+\label{tab:bytes}
+\centering
+\begin{tabular}{lr}
+\toprule
+Representation & Median bytes \\
+\midrule
+Four-action expected-cost summary & 390 \\
+Full 77-component vector & 491.5 \\
+Partial certificate & 680 \\
+Complete Waggle message envelope & 1,701 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Independent checks.}
+A separately implemented zero-model verifier regenerated the policies and recomputed all 36,600 certificates, full-vector and compact-control decisions, coverage statistics, clustered bootstrap intervals, content identifiers, byte counts, attacks, and the primary verdict. It imports neither production certificate module. This is an implementation-level cross-check by the same project, not an external replication. Exhaustive tests over small integer simplices checked that every certified prefix forces one action and that every refused prefix admits either multiple actions or a tie. Tamper tests covered altered mass, duplicate or reordered indices, forged residuals, action and bound changes, policy and vector drift, rehashed certificate and qualification changes, unknown fields, invalid numbers, extra files, symlinks, replay changes, and authority smuggling.
+
+\section{Relation to prior work}
+
+\paragraph{Selective prediction and calibration.}
+Selective classification learns or estimates when a predictor should abstain, often through a risk--coverage trade-off \citep{geifman2019selectivenet,cattelan2024broken}. Probability calibration asks whether confidence values correspond to empirical correctness frequencies \citep{guo2017calibration}. Our certificate assumes a frozen vector and does not estimate correctness. Its guarantee is conditional and algebraic: given the declared vector fragments, residual, and cost policy, every compatible completion chooses the same action. A poorly calibrated or inaccurate source may be certified without becoming correct.
+
+\paragraph{Decision sufficiency.}
+Recent work studies representations that preserve optimization decisions and distinguishes pointwise from global sufficiency \citep{ye2026decision}. Our construction is pointwise and specialized to a finite expected-cost policy over a single multiclass vector. It provides a polynomial closed-form pairwise bound and a canonical prefix search; it does not learn a representation or establish cross-sample generalization.
+
+\paragraph{Partial probability information, same decisions, and robust uncertainty.}
+Decision analysis under partial state-probability information has long used optimization to identify actions that remain admissible over a feasible probability region \citep{parkan1999partial}. Same-decision probability instead quantifies how likely partial information is to preserve a decision in a probabilistic model \citep{chen2014samedecision}. Our target is narrower than both: certification requires one fixed action to be invariant for \emph{all} allocations in a residual-mass simplex, not merely admissible somewhere in a region or likely under a distribution over completions. Equation~\ref{eq:bound} is a finite robust-optimization calculation \citep{bental2009robust}; the present contribution is the proof-carrying producer--verifier interface and controlled public evaluation, not the observation that a linear function reaches an extremum at a simplex vertex.
+
+\section{Limitations, broader impact, and non-claims}
+
+The experiment uses one previously evaluated linear text classifier, one public intent dataset, and synthetic four-action policies. It cannot establish cross-model, cross-dataset, or real-policy generalization. The 12 policy rows for a case are dependent; clustered resampling addresses uncertainty estimation but does not create new independent prediction cases. The 10-point incremental threshold is a frozen design criterion, not a theoretically derived effect size. The adaptive prefix is minimal only in descending-probability order. The certificate is not byte-efficient here, and no runtime, energy, token, or monetary advantage is claimed.
+
+The guarantee is conditional on the source vector and policy. It does not validate labels, calibration, model accuracy, causal fitness, privacy, or operational safety. Content addressing detects accidental or downstream mutation but does not authenticate a malicious writer allowed to replace both content and hash. The verifier sees the full vector; the restricted consumer does not. No artifact grants action authority.
+
+The banking-domain text raises an obvious misuse risk: a mathematical certificate could be mistaken for permission to automate a consequential financial decision. The policies in this study are synthetic and have no operational meaning. A real deployment would require authenticated provenance, policy ownership, calibrated and monitored source models, distribution-shift controls, human and legal review, and a separate authorization system. The implementation's fail-closed refusal and permanent authority-false field mitigate overreach but cannot replace those controls.
+
+\section{Reproducibility statement}
+
+The public artifact contains the TypeScript producer, verifier, restricted consumer, tests, frozen protocol and configuration, digest-pinned BANKING77 acquisition contract, deterministic evaluation code, all 36,600 compressed decision rows, readable samples, evaluation metrics, attack results, runtime facts, and SHA-256 manifests. The single reproduction command installs pinned dependencies, builds, tests, reacquires digest-verified public data when absent, fits the frozen model, regenerates the evaluation in an ignored local directory, and compares it with the committed reference package. A separate offline mode reruns scoring and verification from the pinned cache. No provider or model API is used.
+
+To protect double-blind review, the anonymous submission does not link to the named public repository. An anonymized supplementary archive contains the same manuscript-supporting source and evidence without Git history or author metadata. The named repository and immutable release identifier will be linked in the camera-ready version.
+
+\section{Conclusion}
+
+A partial probability vector can sometimes carry an exact proof of downstream decision invariance. The Waggle--Kea construction certifies this by taking tight pairwise minima over the omitted-mass simplex, reconstructing the certificate, and refusing when the proof does not hold. On the frozen BANKING77 study, at most eight revealed probabilities preserved 95.66\% of 36,600 full-vector actions with zero certified mismatches. The more demanding frozen claim nevertheless failed: the gain over a one-component safe control was too small, and a four-cost summary was smaller. The defensible conclusion is therefore narrow. The mechanism is useful when an all-completions proof and explicit refusal boundary matter; this experiment does not show a generally better compression scheme or a deployment-ready system.
+
+\appendix
+\section{Additional frozen results}
+
+\begin{table}[h]
+\caption{Safe coverage by maximum reveal budget.}
+\centering
+\begin{tabular}{rrr}
+\toprule
+$k$ & Safe continuations & Safe coverage \\
+\midrule
+1 & 32,580 & 89.0164\% \\
+2 & 33,270 & 90.9016\% \\
+3 & 33,927 & 92.6967\% \\
+4 & 34,321 & 93.7732\% \\
+5 & 34,568 & 94.4481\% \\
+6 & 34,753 & 94.9536\% \\
+7 & 34,902 & 95.3607\% \\
+8 & 35,013 & 95.6639\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Preserved failed freezes}
+
+The accepted reference package is Trial 6. Trial 1 stopped before evaluation at a cross-runtime number-identity boundary. Trial 2 completed the scientific output but exposed independent-verifier assumptions. Trials 3 and 4 stopped before new output while verifier fixtures were corrected. Trial 5 reproduced and independently audited the scientific result, then exposed a full-receipt versus reduced-sample comparison. Trial 6 changed no scientific input, threshold, or result and passed every verifier. The failed freeze artifacts remain preserved rather than silently overwritten.
+
+\section{Author contribution and disclosure}
+
+\ifanonymouscopy
+The author: conceptualization, methodology, software, validation, investigation, data curation, writing, visualization, and project administration.
+\else
+William Keenan: conceptualization, methodology, software, validation, investigation, data curation, writing, visualization, and project administration.
+\fi
+OpenAI Codex assisted with literature discovery, code inspection, LaTeX drafting, and editorial revision. It is not an author and cannot take responsibility for the work. No language model generated the experimental observations; the reported metrics are deterministic outputs of the frozen evaluation package. The author is responsible for reviewing the final manuscript and all submission attestations.

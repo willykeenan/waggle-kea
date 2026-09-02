@@ -1,11 +1,12 @@
 \documentclass[10pt]{article}
 
 \usepackage[preprint]{tmlr}
-\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,microtype,url}
+\usepackage{amsmath,amssymb,amsthm,array,booktabs,graphicx,microtype,url}
 \usepackage[hidelinks]{hyperref}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}{Proposition}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcommand{\Waggle}{\textsc{Waggle}}
 \newcommand{\Kea}{\textsc{Kea}}
 \newif\ifanonymouscopy
@@ -14,7 +15,7 @@
 \title{Waggle and Kea: Improving Agent Handoffs in Multi-Agent Systems}
 
 \author{\name William Keenan \email william@kestudios.dev \\
-  \addr K\&E Studios LLC, New York, NY, USA \\
+  \addr Independent Researcher \\
   \addr \href{https://www.linkedin.com/in/william-keenan-a67833253}{linkedin.com/in/william-keenan-a67833253}}
 
 \def\month{09}
@@ -30,5 +31,6 @@
 \bibliography{references}
 \bibliographystyle{tmlr}
 
+\input{appendix}
 \input{reproducibility_checklist}
 \end{document}

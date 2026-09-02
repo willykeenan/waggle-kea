@@ -6,7 +6,7 @@ Status: locally verified submission candidate; not submitted; not peer reviewed;
 
 Author: William Keenan
 
-Affiliation: K&E Studios LLC, New York, NY, USA
+Affiliation: Independent Researcher
 
 Correspondence: william@kestudios.dev
 
@@ -22,19 +22,19 @@ JOSS is a later software-paper route, not the immediate route: its 2026 rules re
 
 ## Human-only gate before external submission
 
-William must personally confirm that he has read the final manuscript, approves the author list and affiliation, takes responsibility for correctness and integrity, agrees to TMLR's CC BY 4.0 submission license, confirms originality and conflicts/funding disclosures, and authorizes the exact OpenReview submission. The agent may prepare every field and upload, but it must not fabricate that attestation.
+William has confirmed that he is the sole author, is acting as an independent researcher, may use the listed correspondence email and LinkedIn profile, and received no external funding. After the expanded manuscript is frozen, he must personally confirm that he has read and approves that exact commit, takes responsibility for its correctness, originality, and integrity, confirms whether any competing interests exist beyond being the software's creator and maintainer, agrees to TMLR's CC BY 4.0 submission terms for the revised artifact, and authorizes the exact OpenReview upload. The agent may prepare every field and upload, but it must not fabricate that final attestation.
 
 ## Claim-state ledger
 
 - Source and frozen result reproduced: yes
 - Manuscript source complete: yes
-- Anonymous PDF verified: yes; 8 pages; no author, email, LinkedIn, company, or named-repository leakage
-- Named preprint PDF verified: yes; 8 pages; author, email, affiliation, and LinkedIn present
-- Anonymous reviewer supplement verified: yes; fresh `npm ci` plus 33/33 tests, typecheck, build, BANKING77 evidence verifier, decision-sufficiency verifier, and source-separated consumer verifier
-- Public immutable release: pending
+- Anonymous PDF verified: yes; 19 pages; double-blind first page visually inspected; no author, email, LinkedIn, company, or named-repository identity strings detected
+- Named preprint PDF verified: yes; 19 pages; author, correspondence email, independent affiliation, LinkedIn profile, no-funding statement, AI-assistance disclosure, and full appendices present
+- Anonymous reviewer supplement verified: yes; deterministic 6,181,999-byte ZIP; clean extraction; identity scan clean; fresh dependency install; 33 tests; typecheck; build; BANKING77, decision-sufficiency, fresh-consumer, and bounded research-result verifiers all passed
+- Public immutable release: current narrow preprint released; expanded revision pending exact commit
 - TMLR submitted: no
 - Under external peer review: no
 - Accepted: no
 - Published: no
 
-Immediate external gates: OpenReview is not signed in in the dedicated submission browser, and William's personal attestations in `OPENREVIEW-FIELDS.md` remain unsigned.
+Immediate external gates: OpenReview is not signed in in the dedicated submission browser; William must approve the exact revised commit and complete the competing-interests declaration. The verified expanded artifacts must be uploaded unchanged.

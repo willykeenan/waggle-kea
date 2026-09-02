@@ -7,7 +7,7 @@ Submission state: prepared locally; not submitted
 ## Public identity metadata
 
 - Author: William Keenan
-- Affiliation: K&E Studios LLC, New York, NY, USA
+- Affiliation: Independent Researcher
 - Correspondence: william@kestudios.dev
 - LinkedIn: https://www.linkedin.com/in/william-keenan-a67833253
 
@@ -17,11 +17,11 @@ The author name, affiliation, email, and LinkedIn URL belong in the private Open
 
 Title: Waggle and Kea: Improving Agent Handoffs in Multi-Agent Systems
 
-Keywords: selective prediction; decision sufficiency; proof-carrying interfaces; robust optimization; abstention; reproducibility
+Keywords: multi-agent communication; verifiable handoffs; decision sufficiency; selective prediction; robust optimization; abstention; reproducibility
 
 Abstract:
 
-> Multi-agent systems often pass either a terse conclusion that is too weak to justify the next step or far more prediction state than the receiver needs. We ask a simple question: can one system reveal only enough information to prove which action another system should take, while omitting the rest? Waggle constructs such a handoff from a frozen class-probability vector. Kea checks whether every possible allocation of the omitted probability mass leads to the same minimum-expected-cost action; if not, the handoff refuses. We study this proof problem in a controlled classifier-to-decision setting. Our integer-exact certificate reveals probabilities in a fixed order and derives tight pairwise lower bounds over the residual probability simplex. A separate verifier reconstructs the canonical certificate from the full source vector; a restricted consumer receives only the verified projection. In a prospectively frozen secondary analysis of 3,050 train-disjoint BANKING77 cases, 12 output-blind four-action policies, and 36,600 decisions, certificates with at most eight of 77 probabilities safely covered 95.66% of full-vector decisions with zero certified mismatches. However, the 6.65 percentage-point gain over a safe one-component control missed the frozen 10-point criterion, and an exact four-cost summary was smaller. We therefore retain the frozen null. The result supports a narrow, checkable proof-and-refusal primitive for agent handoffs, not evidence that arbitrary multi-agent systems improve, that the representation compresses state, that the model is correct, or that the method is deployment-ready.
+> Multi-agent systems often hand off either a terse conclusion that is too weak to justify the next step or far more internal state than the receiver needs. We study a narrower alternative: a typed handoff that carries explicit lineage, can be independently checked, and refuses when its declared evidence is insufficient. Waggle constructs content-addressed coordination messages and partial decision certificates; Kea validates their structure, provenance links, and mathematical claims before a source-separated consumer receives a restricted projection. The main technical result is an integer-exact certificate for a frozen class-probability vector and finite cost policy. It reveals probabilities in a canonical order and proves that every possible allocation of the omitted mass yields the same unique minimum-expected-cost action. We report the complete experimental program rather than only its favorable endpoints. In an exploratory BANKING77 study, a word-plus-character classifier improved macro-F1 from 0.8915 to 0.9119; transporting its 3,050 train-disjoint test predictions through Waggle and Kea preserved every audited route, and 384/384 specified detectable mutations were rejected. In a prospectively frozen secondary analysis of 36,600 case--policy decisions, certificates revealing at most eight of 77 probabilities safely covered 95.66% of full-vector decisions with zero certified mismatches. However, the 6.65 percentage-point gain over a safe one-component control missed the frozen 10-point criterion, and an exact four-cost summary was smaller. A separate six-branch native-state pilot also failed its strongest efficiency comparison. These results support a checkable proof-and-refusal interface for one controlled classifier-to-decision setting. They do not show that arbitrary multi-agent systems improve, that the representation compresses state, that model predictions are correct, or that the implementation is deployment-ready.
 
 Generative-AI disclosure:
 
@@ -29,16 +29,23 @@ Generative-AI disclosure:
 
 Artifact: `artifacts/waggle-kea-tmlr-anonymous-supplement.zip`
 
-## Personal attestations still required
+## Confirmed author facts
+
+- Sole author: William Keenan
+- Research status: independent; no company or institutional affiliation
+- Correspondence and public profile: approved as listed above
+- Funding: no external funding
+- Disclosed role-based interest: creator and maintainer of Waggle and Kea
+
+## Personal attestations still required for the revised artifact
 
 These cannot be inferred or signed by an agent. Before the exact external submission, William must personally confirm:
 
-1. he has read and approves the final manuscript and sole-author listing;
+1. he has read and approves the exact revised commit and sole-author listing;
 2. he takes responsibility for the work's correctness, originality, and integrity;
-3. the affiliation, correspondence email, and LinkedIn profile above may be used;
-4. all funding and competing interests are fully disclosed (the actual disclosure is still pending his confirmation);
-5. the public-dataset secondary analysis and its human-subjects/ethics representation are accurate;
-6. he agrees to TMLR's current submission and CC BY 4.0 terms; and
-7. he authorizes uploading these exact frozen artifacts through his OpenReview account.
+3. no competing interests exist beyond the disclosed creator/maintainer role, or any additional interests are fully described;
+4. the public-dataset secondary analysis and its human-subjects/ethics representation are accurate;
+5. he agrees to TMLR's current submission and CC BY 4.0 terms for the revision; and
+6. he authorizes uploading these exact frozen artifacts through his OpenReview account.
 
 No claim of submission, peer review, acceptance, or publication is valid until OpenReview supplies the corresponding external record.

@@ -19,6 +19,7 @@ COPY_DIRS = (
     "scripts",
     "benchmarks/banking77",
     "benchmarks/decision-sufficiency",
+    "research",
 )
 COPY_FILES = ("LICENSE", "package-lock.json", "tsconfig.json")
 
@@ -75,7 +76,11 @@ def excluded(relative: Path) -> bool:
     if any(part in EXCLUDED_NAMES for part in relative.parts):
         return True
     if relative.parts[:3] == ("benchmarks", "decision-sufficiency", "results"):
-        return len(relative.parts) >= 4 and relative.parts[3] != "reference-v1"
+        return (
+            len(relative.parts) >= 4
+            and relative.parts[3] != "reference-v1"
+            and relative.name != "TRIAL.json"
+        )
     if relative.name.startswith("FREEZE"):
         return True
     return False
@@ -110,7 +115,8 @@ def write_package_json(stage: Path) -> None:
             "node scripts/verify-decision-consumer.mjs --results "
             "benchmarks/decision-sufficiency/results/reference-v1"
         ),
-        "verify:paper": "npm run typecheck && npm run test && npm run build && npm run verify:banking77 && npm run verify:decision",
+        "verify:research": "node research/verify.mjs",
+        "verify:paper": "npm run typecheck && npm run test && npm run build && npm run verify:banking77 && npm run verify:decision && npm run verify:research",
         "benchmark:decision": "node scripts/run-decision-sufficiency.mjs",
     }
     (stage / "package.json").write_text(
@@ -125,11 +131,24 @@ def rewrite_result_checksums(stage: Path, relative: str) -> None:
     (directory / "SHA256SUMS").write_text(body, encoding="utf-8")
 
 
+def rewrite_research_checksums(stage: Path) -> None:
+    directory = stage / "research"
+    members = sorted(
+        path for path in directory.rglob("*")
+        if path.is_file() and path.name != "SHA256SUMS"
+    )
+    body = "".join(
+        f"{sha256(path)} *research/{path.relative_to(directory).as_posix()}\n"
+        for path in members
+    )
+    (directory / "SHA256SUMS").write_text(body, encoding="utf-8")
+
+
 def write_readme(stage: Path) -> None:
     (stage / "README.md").write_text(
         """# Anonymous Waggle--Kea TMLR supplement
 
-This archive contains the code and frozen reference evidence supporting the anonymous manuscript. Author-identifying metadata, Git history, historical release ledgers, and public-repository links are omitted or replaced solely for double-blind review. The certificate logic, frozen configuration, probability vectors, 36,600 decision rows, evaluation metrics, policies, attacks, and consumer evidence are otherwise preserved.
+This archive contains the code and frozen reference evidence supporting the anonymous manuscript. Author-identifying metadata, Git history, historical release ledgers, and public-repository links are omitted or replaced solely for double-blind review. The protocol implementation, classifier evidence, certificate logic, frozen configuration, probability vectors, 36,600 decision rows, evaluation metrics, policies, attacks, failed-trial records, consumer evidence, and bounded native-state aggregate are otherwise preserved.
 
 ## Verify the committed evidence
 
@@ -138,7 +157,7 @@ npm ci
 npm run verify:paper
 ```
 
-The decision verifier is separately implemented and imports neither production certificate module. It recomputes policies, certificates, controls, metrics, clustered intervals, content identifiers, byte counts, tamper outcomes, and the frozen primary verdict. The named repository and original immutable release lineage will be disclosed in the camera-ready version.
+The decision verifier is separately implemented and imports neither production certificate module. It recomputes policies, certificates, controls, metrics, clustered intervals, content identifiers, byte counts, tamper outcomes, and the frozen primary verdict. The research verifier checks the released native-state aggregate and its explicit negative claims; the raw native state and complete execution corpus are not included and no independent replication is claimed. The named repository and original immutable release lineage will be disclosed in the camera-ready version.
 
 ## Re-run the decision experiment
 
@@ -218,6 +237,7 @@ def build() -> None:
         write_readme(stage)
         rewrite_result_checksums(stage, "benchmarks/banking77/results/reference-v1")
         rewrite_result_checksums(stage, "benchmarks/decision-sufficiency/results/reference-v1")
+        rewrite_research_checksums(stage)
         assert_anonymous(stage)
         write_manifest(stage)
 

@@ -1,11 +1,12 @@
 \documentclass[10pt]{article}
 
 \usepackage{tmlr}
-\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,microtype,url}
+\usepackage{amsmath,amssymb,amsthm,array,booktabs,graphicx,microtype,url}
 \usepackage[hidelinks]{hyperref}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}{Proposition}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcommand{\Waggle}{\textsc{Waggle}}
 \newcommand{\Kea}{\textsc{Kea}}
 \newif\ifanonymouscopy
@@ -29,5 +30,6 @@
 \bibliography{references}
 \bibliographystyle{tmlr}
 
+\input{appendix}
 \input{reproducibility_checklist}
 \end{document}

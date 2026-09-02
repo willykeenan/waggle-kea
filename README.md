@@ -8,10 +8,12 @@
 
 **Waggle and Kea: Improving Agent Handoffs in Multi-Agent Systems**
 
-The paper explains the core idea in plain language, proves the exact
-all-completions certificate, and reports the prospectively frozen BANKING77
-evaluation - including the failed primary improvement gate and the stronger
-compact control. Read the [named preprint](paper/preprint.pdf), inspect the
+The paper explains the core idea in plain language and then gives the complete
+research record: typed protocol and replay design, the exploratory BANKING77
+classifier and transport study, 384 specified fault injections, the exact
+all-completions certificate, six preserved experimental freezes, the failed
+primary improvement gate, the stronger compact control, and the bounded
+native-state pilot. Read the [named preprint](paper/preprint.pdf), inspect the
 [anonymous TMLR manuscript](paper/tmlr_submission.pdf), or reproduce the
 evidence with the [reviewer supplement](paper/README.md).
 

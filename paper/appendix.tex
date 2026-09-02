@@ -1,0 +1,302 @@
+\appendix
+
+\section{Extended BANKING77 model and transport results}
+\label{app:banking77}
+
+\subsection{Seed sensitivity}
+
+Table~\ref{tab:seed-sensitivity} reports every frozen sensitivity seed. The character-augmented representation improved macro-F1 under all five seeds, but the small seed set is a robustness check rather than a sampling distribution over modeling choices.
+
+\begin{table}[h]
+\caption{Macro-F1 by fixed classifier seed.}
+\label{tab:seed-sensitivity}
+\centering
+\small
+\begin{tabular}{rrrr}
+\toprule
+Seed & Word only & Word + character & Paired difference \\
+\midrule
+7 & 0.8915 & 0.9094 & 0.0180 \\
+42 & 0.8925 & 0.9115 & 0.0190 \\
+31,415 & 0.8914 & 0.9126 & 0.0211 \\
+271,828 & 0.8919 & 0.9105 & 0.0185 \\
+20,260,805 & 0.8915 & 0.9119 & 0.0203 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the canonical seed, the 95\% label-stratified paired-bootstrap interval for word-only macro-F1 was $[0.8812,0.9021]$, the interval for word-plus-character macro-F1 was $[0.9025,0.9217]$, and the paired-difference interval was $[0.0140,0.0274]$. The paired interval, rather than overlap between the two marginal intervals, is the relevant uncertainty summary for the frozen comparison.
+
+\subsection{Controls and perturbation}
+
+\begin{table}[h]
+\caption{Exploratory controls. The typo condition is one deterministic synthetic perturbation.}
+\label{tab:classifier-controls}
+\centering
+\small
+\begin{tabular}{L{0.28\linewidth}rrL{0.34\linewidth}}
+\toprule
+Condition & Accuracy & Macro-F1 & Interpretation \\
+\midrule
+Majority label & 0.0131 & 0.0003 & Weak frequency-only control \\
+Complement Naive Bayes & 0.7843 & 0.7808 & Alternate classical model \\
+Shuffled labels & 0.0105 & 0.0095 & Passed both frozen $\leq0.05$ leakage tripwires \\
+Word-only typo stress & --- & 0.7728 & 0.1188 absolute drop from clean \\
+Word + character typo stress & --- & 0.8565 & 0.0553 absolute drop from clean \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The canonical candidate's risk--coverage curve had 96.13\% selective accuracy at 89.02\% coverage for a 0.50 confidence threshold, 98.24\% accuracy at 80.00\% coverage for 0.65, and 99.69\% accuracy at 21.11\% coverage for 0.90. These post hoc points describe the frozen classifier; they are not calibrated operating recommendations. The decision certificate uses no correctness threshold and should not be confused with this selective-prediction curve.
+
+\subsection{Transport and fault matrix}
+
+\begin{table}[h]
+\caption{Audited transport and detectable-fault outcomes.}
+\label{tab:transport-faults}
+\centering
+\small
+\begin{tabular}{L{0.34\linewidth}rL{0.20\linewidth}L{0.18\linewidth}}
+\toprule
+Check & Attempted & Required result & Observed \\
+\midrule
+Direct versus canonical JSON & 3,050 & exact agreement & 3,050 \\
+Direct versus \Waggle--\Kea{} & 3,050 & exact agreement & 3,050 \\
+No-state consumer & 3,050 & abstain & 3,050 \\
+Exact duplicate retry & 64 & idempotent replay & 64 \\
+Stale payload hash & 64 & reject & 64 \\
+Incorrect byte count & 64 & reject & 64 \\
+Immutable envelope collision & 64 & reject & 64 \\
+Codec-manifest mismatch & 64 & reject & 64 \\
+Unknown codec & 64 & reject & 64 \\
+Invalid benchmark schema & 64 & reject & 64 \\
+Direct ledger tamper & 1 & reject & 1 \\
+Fully rehashed writer forgery & 1 & not expected to detect & not detected \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The 384 headline mutations are the six 64-case rejection rows. The duplicate-retry row is a positive idempotency control, and the final two single-case controls test ledger integrity and the explicit writer-authentication limit. Combining these categories into one attack count would obscure their different expected outcomes.
+
+\section{Extended decision-sufficiency results}
+\label{app:decision}
+
+\subsection{Coverage by reveal budget}
+
+\begin{table}[h]
+\caption{Safe coverage by maximum reveal budget.}
+\label{tab:coverage-by-k}
+\centering
+\begin{tabular}{rrr}
+\toprule
+$k$ & Safe continuations & Safe coverage \\
+\midrule
+1 & 32,580 & 89.0164\% \\
+2 & 33,270 & 90.9016\% \\
+3 & 33,927 & 92.6967\% \\
+4 & 34,321 & 93.7732\% \\
+5 & 34,568 & 94.4481\% \\
+6 & 34,753 & 94.9536\% \\
+7 & 34,902 & 95.3607\% \\
+8 & 35,013 & 95.6639\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Each denominator is 36,600 because every full-vector decision was unique. The $k=1$ row is already a mathematically safe certificate, not naive top-1. The naive arm always continues and mismatches 421 full-vector actions; safe $k=1$ refuses 4,020 rows and has zero mismatches.
+
+\subsection{Policy-level variation}
+
+\begin{table}[h]
+\caption{Coverage by output-blind policy seed. Each row contains 3,050 cases.}
+\label{tab:policy-coverage}
+\centering
+\small
+\begin{tabular}{rrrr}
+\toprule
+Policy seed & Safe $k=1$ & Safe $k=3$ & Adaptive $k\leq8$ \\
+\midrule
+104,729 & 89.0164\% & 92.4590\% & 95.5082\% \\
+130,363 & 89.0164\% & 92.9836\% & 95.6721\% \\
+155,921 & 89.0164\% & 92.5246\% & 95.4098\% \\
+181,081 & 89.0164\% & 92.6885\% & 95.9344\% \\
+205,759 & 89.0164\% & 93.0492\% & 96.0656\% \\
+232,003 & 89.0164\% & 92.2623\% & 95.2787\% \\
+257,527 & 89.0164\% & 92.7541\% & 95.6721\% \\
+283,303 & 89.0164\% & 92.3279\% & 95.3115\% \\
+308,701 & 89.0164\% & 92.6230\% & 95.6066\% \\
+334,061 & 89.0164\% & 92.9508\% & 95.7705\% \\
+359,419 & 89.0164\% & 92.9180\% & 95.8361\% \\
+384,817 & 89.0164\% & 92.8197\% & 95.9016\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Adaptive coverage ranged from 95.28\% to 96.07\% across the 12 frozen policies. This narrow empirical range is a property of the particular zero--one partition family and vector population; it does not imply policy-insensitivity in general.
+
+\subsection{Certificate and qualification attack catalog}
+
+\begin{table}[h]
+\caption{All 16 specified decision-certificate attacks. Every case was rejected and every returned authority field remained false.}
+\label{tab:decision-attacks}
+\centering
+\small
+\begin{tabular}{L{0.30\linewidth}L{0.60\linewidth}}
+\toprule
+Boundary & Injected change \\
+\midrule
+Mass and ordering & Forged residual; altered probability mass; duplicate revealed index; reordered or otherwise invalid reveal sequence; non-integer or negative mass \\
+Decision semantics & Forged action; forged pairwise bound; policy drift; source-vector identity drift \\
+Rehashed certificate & Recomputed certificate identifier after structural change; recomputed identifier after semantic change \\
+Qualification & Rehashed qualification; rehashed semantic qualification; unknown qualification field \\
+Schema and authority & Unknown certificate fields; attempted authority smuggling \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This suite tests specified implementation and claim boundaries. It is not exhaustive over malicious inputs and does not establish security against a compromised producer, verifier, runtime, dependency, filesystem, or signing authority.
+
+\section{Preserved freeze chronology}
+\label{app:freezes}
+
+The accepted package is Trial 6. Table~\ref{tab:freeze-history} distinguishes whether scientific output existed when each boundary failed. A trial stopped before output contributes no scientific result. A trial that reached the frozen verdict but failed independent verification remains excluded even when its metrics later match the accepted package.
+
+\begin{table}[h]
+\caption{Preserved decision-sufficiency freezes.}
+\label{tab:freeze-history}
+\centering
+\small
+\begin{tabular}{cL{0.23\linewidth}L{0.42\linewidth}L{0.20\linewidth}}
+\toprule
+Trial & Stage reached & Failure & Scientific outcome observed \\
+\midrule
+1 & Runner complete; evaluator not started & Python and JavaScript serialized numeric values differently inside the rich run identity & no \\
+2 & Evaluation complete; independent verifier incomplete & Raw label lineage was compared directly with a wire-sanitized label inventory & yes; \texttt{H0\_RETAINED} \\
+3 & Pre-output verifier self-test & Synthetic no-score verifier fixtures lacked the newly mandatory raw label inventory & no \\
+4 & Verification of preserved Trial 2 & Verifier expected a full receipt where readable samples intentionally stored a reduced projection & no new output \\
+5 & Evaluation and independent decision audit complete; fresh consumer check incomplete & Full fresh-consumer receipt was compared directly with the sample's canonical three-field projection & yes; \texttt{H0\_RETAINED} \\
+6 & Complete runner, evaluator, independent verifier, and fresh consumer & All frozen gates executed; no boundary failure & accepted; \texttt{H0\_RETAINED} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Trial 1 permitted only a cross-runtime run-identity correction. Trial 2 permitted only raw-to-wire label-lineage validation. Trials 3 and 4 permitted only corrections to verifier self-tests and sample-shape expectations. Trial 5 permitted only closed-world validation of the complete fresh-consumer receipt before comparison with its reduced projection. No correction window authorized a change to the research question, dataset, model, vectors, policies, cases, controls, thresholds, certificate algorithm, bootstrap, or admission rule.
+
+The scientific result was byte-identical across the complete Trial 2, Trial 5, and accepted Trial 6 evaluation files. The accepted status therefore reflects completion of the independent evidence chain, not selection of a more favorable scientific outcome.
+
+\section{Bounded native-state handoff pilot}
+\label{app:native}
+
+\subsection{Question and design}
+
+The C15d pilot asked whether one frozen Qwen3-14B Q6\_K prefix state could be restored once into a resident Apple Metal context, reused across six source-separated task branches, and passed through separate \Kea{} qualification while beating matched context controls. It compared five informed arms and one no-state control:
+\begin{enumerate}
+  \item resident native: restore native state once and reuse one context;
+  \item resident cached text: prefill readable prefix once and reuse one context;
+  \item resident full text: rebuild full readable context for each branch in one process;
+  \item fresh native: start a warmed process and restore native state for each branch;
+  \item fresh full text: start a process with the full readable prompt for each branch; and
+  \item no state: receive no projection and therefore abstain.
+\end{enumerate}
+
+Every informed arm used 1,781 input tokens per task and was required to produce exact byte and semantic outputs on all six tasks. Startup, restore, qualification, and consumer costs remained in the aggregate. Process order was frozen but not counterbalanced.
+
+\subsection{Completion curve}
+
+\begin{table}[h]
+\caption{Cumulative completion time in milliseconds. Fresh-process rows are cumulative across branches.}
+\label{tab:native-timing}
+\centering
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{rrrrrr}
+\toprule
+Branches & Resident native & Cached-prefix text & Resident full text & Fresh native & Fresh full text \\
+\midrule
+1 & 13,779.464 & 6,496.367 & 6,339.878 & 2,724.858 & 6,358.122 \\
+2 & 14,986.787 & 7,719.157 & 12,221.532 & 5,292.213 & 12,571.268 \\
+3 & 16,184.914 & 8,923.273 & 18,110.261 & 7,924.609 & 18,844.386 \\
+4 & 17,247.436 & 10,003.464 & 23,861.429 & 10,373.340 & 24,863.371 \\
+5 & 18,442.572 & 11,202.696 & 29,750.828 & 12,920.081 & 31,040.636 \\
+6 & 19,848.887 & 12,606.107 & 35,837.325 & 15,650.045 & 37,402.632 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+All five informed arms produced exact outputs on 6/6 tasks; the no-state consumer abstained on 6/6. Resident native became faster than repeated resident full text at branch 3 and remained faster through branch 6. It never crossed cached-prefix text or warmed fresh native. End-to-end process wall time was 20,285.204 ms for resident native, 12,850.184 ms for cached-prefix text, 36,140.624 ms for resident full text, 17,881.462 ms for fresh native, and 39,570.007 ms for fresh full text.
+
+\subsection{Resource facts and negative result}
+
+\begin{table}[h]
+\caption{Recorded C15d resource facts.}
+\label{tab:native-resources}
+\centering
+\small
+\begin{tabular}{lr}
+\toprule
+Measurement & Observed \\
+\midrule
+Frozen prefix & 1,701 tokens \\
+Retained native state & 279,321,005 bytes \\
+Native state read & 1,019.981 ms \\
+Native state restore & 62.562 ms \\
+Cached-text shared-prefix prefill & 4,174.607 ms \\
+Native branch-query bytes & 2,307 \\
+Repeated full-text prompt bytes & 53,415 \\
+Maximum process peak RSS & 2,023,538,688 bytes \\
+\Kea{} plus restricted-consumer overhead & 5,586.970 ms \\
+Total evaluation wall & 132,314.449 ms \\
+Direct energy measurement & unavailable \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The mechanism claim passed: one native prefix state was restored and reused with exact outputs and separate qualification. The overall-efficiency claim failed. Resident native lost to the two strongest controls, retained state was large, and the first native model load took 10,949.390 ms while a later cached-text load took 369.289 ms. OS cache and thermal state were not controlled, so this is an observed order effect rather than a causal diagnosis. The result does not establish token, credit, memory, energy, latency, or total-cost savings.
+
+The pilot accepted 15 local model process loads under a frozen maximum of 16 and 690 forward/decode steps under a maximum of 2,048. It recorded nine hash-chained ledger steps, zero additional model work on replay, 13/13 rejected specified attacks, zero provider calls, zero external calls, zero training runs, zero deployments, and zero authority effects. A fully rehashed forged-lineage projection was rejected only because the consumer held a separately pinned trust root.
+
+The public aggregate omits the raw native state and complete execution corpus. Its checksums bind the released summary to retained evidence but do not create an independent replication package. The next falsifying experiment would counterbalance startup order, extend the branch horizon, publish raw per-run measurements and exact fixtures, include all \Kea{} overhead, and retain cached-prefix text as the strongest control.
+
+\section{Protocol verification matrix}
+\label{app:protocol}
+
+\begin{table}[h]
+\caption{Behavior covered by the current 33-test public suite and deterministic evidence verifiers.}
+\label{tab:test-matrix}
+\centering
+\small
+\begin{tabular}{L{0.29\linewidth}L{0.61\linewidth}}
+\toprule
+Layer & Verified behavior \\
+\midrule
+Packet schema & Closed-world fields, symbolic enums, prose restrictions, reference shape, nesting and collection limits \\
+Codec boundary & Manifest parity, known codec requirement, payload hash, byte count, deterministic reconstruction, decoder disagreement \\
+Identity and lineage & Content identifiers, message-class parity, idempotent exact retry, collision rejection, valid causal parents \\
+Persistence & Single-writer lock, atomic message/interpretation batch, hash-chain verification after reopen, tamper rejection \\
+HTTP boundary & Loopback binding, read-only default, explicit fixture writes, canonical limits, typed 4xx errors, safe 500 response \\
+Decision certificate & Exact small-simplex theorem checks, canonical prefix, vector/policy binding, semantic forgery rejection \\
+Restricted consumer & Fresh process, continue/refuse/abstain behavior, closed-world receipt, authority-smuggling rejection \\
+Evidence packages & Checksums, expected inventory, no symlinks or extra files, frozen metrics, failed-trial lineage, zero effects \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The test count is not a coverage claim by itself. The relevant evidence is the named behavior and the frozen artifact it checks. Tests establish implementation behavior under their inputs; they do not prove the absence of undiscovered defects.
+
+\section{Author contribution, funding, and disclosures}
+\label{app:disclosures}
+
+\ifanonymouscopy
+The author: conceptualization, methodology, software, validation, investigation, data curation, writing, visualization, and project administration.
+\else
+William Keenan: conceptualization, methodology, software, validation, investigation, data curation, writing, visualization, and project administration.
+\fi
+
+\paragraph{Funding.}
+This research received no external funding.
+
+\paragraph{Competing interests.}
+The author is the creator and maintainer of Waggle and Kea. Any complete venue disclosure of additional competing interests remains the author's responsibility.
+
+\paragraph{Generative-AI assistance.}
+OpenAI Codex assisted with literature discovery, code inspection, LaTeX drafting, and editorial revision. It is not an author and cannot take responsibility for the work. No language model generated the experimental observations; the reported metrics are deterministic outputs of the frozen evidence packages. The author is responsible for reviewing the final manuscript, verifying originality, and making all submission attestations.

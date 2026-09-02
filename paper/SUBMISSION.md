@@ -31,7 +31,7 @@ William has confirmed that he is the sole author, is acting as an independent re
 - Anonymous PDF verified: yes; 19 pages; double-blind first page visually inspected; no author, email, LinkedIn, company, or named-repository identity strings detected
 - Named preprint PDF verified: yes; 19 pages; author, correspondence email, independent affiliation, LinkedIn profile, no-funding statement, AI-assistance disclosure, and full appendices present
 - Anonymous reviewer supplement verified: yes; deterministic 6,181,999-byte ZIP; clean extraction; identity scan clean; fresh dependency install; 33 tests; typecheck; build; BANKING77, decision-sufficiency, fresh-consumer, and bounded research-result verifiers all passed
-- Public immutable release: current narrow preprint released; expanded revision pending exact commit
+- Public immutable release: yes; expanded paper source, PDFs, and reviewer supplement released on public GitHub `main` at artifact commit `ed68efb13da2994067e2b8cfc1e344f8631acc73`
 - TMLR submitted: no
 - Under external peer review: no
 - Accepted: no

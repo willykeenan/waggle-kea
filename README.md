@@ -4,6 +4,30 @@
 [![BANKING77 benchmark](https://github.com/willykeenan/waggle-kea/actions/workflows/benchmark.yml/badge.svg)](https://github.com/willykeenan/waggle-kea/actions/workflows/benchmark.yml)
 [![CodeQL](https://github.com/willykeenan/waggle-kea/actions/workflows/codeql.yml/badge.svg)](https://github.com/willykeenan/waggle-kea/actions/workflows/codeql.yml)
 
+## Download Waggle + Kea
+
+Download the verified GitHub package from the
+[latest release](https://github.com/willykeenan/waggle-kea/releases/latest), or
+install the release archive directly with Node.js 22 or newer:
+
+```bash
+npm install https://github.com/willykeenan/waggle-kea/releases/download/v0.3.0-download.1/waggle-kea-0.3.0.tgz
+```
+
+The release includes the installable TypeScript/JavaScript package and CLI,
+the named research paper, the anonymous reproducibility supplement, and a
+SHA-256 checksum file. GitHub also provides source-code ZIP and tar.gz archives
+on the release page. This package is distributed through GitHub Releases; it is
+not published to the npm registry. The download-bundle tag leaves the
+experiment-frozen `v0.3.0` package manifest unchanged.
+
+After installation, import the APIs from `waggle-kea`, `waggle-kea/waggle`, or
+`waggle-kea/kea`. The `kea` command exposes the deterministic local evaluator:
+
+```bash
+npx kea evaluate
+```
+
 ## Research paper
 
 **Waggle and Kea: Improving Agent Handoffs in Multi-Agent Systems**

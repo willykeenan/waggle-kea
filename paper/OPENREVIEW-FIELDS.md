@@ -2,7 +2,7 @@
 
 Target venue: Transactions on Machine Learning Research (TMLR)
 
-Submission state: prepared locally; not submitted
+Submission state: author-approved submission package; not yet uploaded to OpenReview
 
 ## Public identity metadata
 
@@ -37,15 +37,22 @@ Artifact: `artifacts/waggle-kea-tmlr-anonymous-supplement.zip`
 - Funding: no external funding
 - Disclosed role-based interest: creator and maintainer of Waggle and Kea
 
-## Personal attestations still required for the revised artifact
+## Author attestation for the revised artifact
 
-These cannot be inferred or signed by an agent. Before the exact external submission, William must personally confirm:
+William personally approved artifact commit
+`ed68efb6c3551b4bcd0e08473d3277f4a8831392` and confirmed that his competing
+interests are none beyond being the creator and maintainer of Waggle and Kea.
+Together with his earlier sole-author submission authorization, the confirmed
+attestation is:
 
-1. he has read and approves the exact revised commit and sole-author listing;
+1. he has read and approves the exact revised artifact and sole-author listing;
 2. he takes responsibility for the work's correctness, originality, and integrity;
-3. no competing interests exist beyond the disclosed creator/maintainer role, or any additional interests are fully described;
+3. he has no competing interests beyond the disclosed creator/maintainer role;
 4. the public-dataset secondary analysis and its human-subjects/ethics representation are accurate;
 5. he agrees to TMLR's current submission and CC BY 4.0 terms for the revision; and
 6. he authorizes uploading these exact frozen artifacts through his OpenReview account.
 
-No claim of submission, peer review, acceptance, or publication is valid until OpenReview supplies the corresponding external record.
+The only remaining submission prerequisite is William's authenticated
+OpenReview session. No claim of submission, peer review, acceptance, or
+publication is valid until OpenReview supplies the corresponding external
+record.

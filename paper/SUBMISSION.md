@@ -37,4 +37,4 @@ William has confirmed that he is the sole author, is acting as an independent re
 - Accepted: no
 - Published: no
 
-Immediate external gates: OpenReview is not signed in in the dedicated submission browser; William must approve the exact revised commit and complete the competing-interests declaration. The verified expanded artifacts must be uploaded unchanged.
+Immediate external gate: OpenReview is not signed in in the dedicated submission browser. William has approved artifact commit `ed68efb6c3551b4bcd0e08473d3277f4a8831392` and declared no competing interests beyond being the creator and maintainer of Waggle and Kea. The verified expanded artifacts must be uploaded unchanged through his authenticated account.

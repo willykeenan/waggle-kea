@@ -4,6 +4,10 @@
 [![BANKING77 benchmark](https://github.com/willykeenan/waggle-kea/actions/workflows/benchmark.yml/badge.svg)](https://github.com/willykeenan/waggle-kea/actions/workflows/benchmark.yml)
 [![CodeQL](https://github.com/willykeenan/waggle-kea/actions/workflows/codeql.yml/badge.svg)](https://github.com/willykeenan/waggle-kea/actions/workflows/codeql.yml)
 
+
+![Safe coverage by the number of revealed probabilities k, against the frozen 90% gate](paper/coverage_by_k.png)
+
+<sub>Safe coverage rises from 89% at k=1 to about 95.7% at k=8. The preregistered gate needed a 10-point gain over k=1, so the v0.3 hypothesis was not confirmed (see Results).</sub>
 ## Download Waggle + Kea
 
 Download the verified GitHub package from the
